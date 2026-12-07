@@ -1,0 +1,15 @@
+{
+  "name": "ex3-fullstack-rbac",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "test": "node --test tests/api.test.mjs",
+    "postman": "node tests/build-postman.mjs"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}
