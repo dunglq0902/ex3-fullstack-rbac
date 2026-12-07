@@ -84,7 +84,7 @@ export function password(value) {
 }
 
 export function uuid(value) {
-  if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(value)) reject(400, 'INVALID_ID', 'ID không hợp lệ.');
+  if (typeof value !== 'string' || !/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i.test(value)) reject(400, 'INVALID_ID', 'ID không hợp lệ.');
   return value.toLowerCase();
 }
 
