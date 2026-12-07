@@ -15,12 +15,12 @@ const headers = `<meta name="iam-api" content="${api.href}">
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' ${api.origin}; object-src 'none'; base-uri 'none'; form-action 'none'">`;
 const html = readFileSync('public/index.html', 'utf8')
   .replace('<script type="module" src="./app.js"></script>', headers + '\n  <script type="module" src="./pages.js"></script>')
-  .replace('id="login-form" class=', 'id="login-form" hidden class=')
+  .replace('id="login-form" method="post"', 'id="login-form" method="post" hidden')
   .replace('</form>', `</form>\n      <p id="https-required" hidden>Đăng nhập cần kết nối HTTPS. <a href="${fallback}">Mở IAM Portal trên GitHub Pages qua HTTPS</a>.</p>`);
 writeFileSync(resolve(output, 'index.html'), html);
 writeFileSync(resolve(output, 'pages.js'), `if (location.protocol === 'https:') {
-  document.getElementById('login-form').hidden = false;
   await import('./app.js');
+  document.getElementById('login-form').hidden = false;
 } else {
   document.getElementById('https-required').hidden = false;
 }
