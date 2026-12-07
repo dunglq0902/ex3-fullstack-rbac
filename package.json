@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "wrangler dev",
+    "start": "node --env-file-if-exists=.dev.vars src/server.mjs",
     "deploy": "wrangler deploy",
     "test": "node --test tests/api.test.mjs",
     "postman": "node tests/build-postman.mjs"
