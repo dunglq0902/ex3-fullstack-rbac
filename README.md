@@ -2,8 +2,8 @@
 
 IAM Portal quản lý tài khoản, vai trò, tập quyền và nhật ký kiểm toán. Giao diện HTML/CSS/JavaScript dùng Fetch. Backend dùng Cloudflare Workers và một Durable Object với cơ sở dữ liệu SQLite. Mã xử lý API cũng chạy trên Node.js 24 với SQLite để phát triển và kiểm thử.
 
-- [Ứng dụng HTTPS](https://dunglq09-rbac.pumped-cousin.workers.dev/)
-- [Điểm truy cập dunglq09](http://www.dunglq09.id.vn/rbac/) chuyển hướng sang ứng dụng HTTPS.
+- [Frontend GitHub Pages](https://dunglq0902.github.io/ex3-fullstack-rbac/)
+- [Tên miền dunglq09](http://www.dunglq09.id.vn/rbac/) tải giao diện trực tiếp từ GitHub Pages. Đăng nhập yêu cầu chứng chỉ HTTPS hợp lệ.
 - [Postman T01–T24](postman/rbac.postman_collection.json)
 
 ## Chạy cục bộ
@@ -21,7 +21,7 @@ IAM Portal quản lý tài khoản, vai trò, tập quyền và nhật ký kiể
 
 Tạo tệp JSON riêng ngoài phạm vi theo dõi của Git, với `ADMIN_PASSWORD`, `MANAGER_PASSWORD`, `AUDITOR_PASSWORD`, `MEMBER_PASSWORD` và `PASSWORD_PEPPER`. Dùng mật khẩu mạnh riêng cho từng tài khoản và pepper ngẫu nhiên ít nhất 24 ký tự. Sau khi kết nối tài khoản Cloudflare, chạy `npx wrangler deploy --secrets-file <private-file>`. Cấu hình tự tạo Durable Object SQLite và tải thư mục `public/`. Dùng `GET /api/v1/health` để kiểm tra bản triển khai. Bản preview phải được nhận quyền sở hữu trong thời hạn hiển thị bởi Wrangler.
 
-Frontend và backend dùng cùng HTTPS origin. Với máy khách khác origin được phê duyệt, có thể đặt `CORS_ORIGINS` bằng danh sách origin phân cách bởi dấu phẩy. Quy trình làm mới của trình duyệt dùng cookie SameSite=Strict và được thiết kế cho giao diện cùng site.
+GitHub Pages phục vụ HTML, CSS và JavaScript. Backend và SQLite chạy trên Cloudflare Workers. Dùng `npm run pages:build -- https://<worker-host>/api/v1` để tạo thư mục `test-results/pages` và công bố nội dung thư mục trên GitHub Pages. Đặt `BROWSER_TOKEN_ORIGINS` trên Worker thành danh sách origin HTTPS của giao diện, phân cách bằng dấu phẩy. Giao diện tách origin giữ token trong bộ nhớ của tab và yêu cầu đăng nhập lại sau khi tải lại trang. Worker vẫn dùng cookie HttpOnly SameSite=Strict khi phục vụ giao diện cùng origin. Máy khách CORS bổ sung dùng `CORS_ORIGINS`.
 
 ## Hợp đồng API
 

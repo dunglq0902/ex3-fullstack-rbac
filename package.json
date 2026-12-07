@@ -8,7 +8,8 @@
     "start": "node --env-file-if-exists=.dev.vars src/server.mjs",
     "deploy": "wrangler deploy",
     "test": "node --test tests/api.test.mjs",
-    "postman": "node tests/build-postman.mjs"
+    "postman": "node tests/build-postman.mjs",
+    "pages:build": "node scripts/build-pages.mjs"
   },
   "devDependencies": {
     "wrangler": "^4.0.0"

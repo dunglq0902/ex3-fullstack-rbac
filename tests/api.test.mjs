@@ -23,6 +23,7 @@ test('IAM Portal API', async t => {
     const child = spawn(process.execPath, ['src/server.mjs'], {
       env: { ...process.env, PORT: '8797', DATABASE_PATH: join(directory, 'iam.sqlite'),
         PASSWORD_PEPPER: 'Test-Only-Pepper-B4MLN9Re5w', CORS_ORIGINS: otherOrigin,
+        BROWSER_TOKEN_ORIGINS: 'https://pages.example',
         ...Object.fromEntries(Object.keys(accounts).map(key => [key.toUpperCase() + '_PASSWORD', vars[key + 'Password']])) },
       stdio: ['ignore', 'ignore', 'inherit'],
     });
@@ -69,7 +70,7 @@ test('IAM Portal API', async t => {
     const approved = await send('/users/{{managerId}}', { method: 'OPTIONS',
       headers: { Origin: remote && !process.env.TEST_CORS_ORIGIN ? origin : otherOrigin, ...requested } });
     assert.equal(approved.status, 204);
-    assert.equal(approved.headers.get('access-control-allow-headers'), 'Authorization, Content-Type');
+    assert.equal(approved.headers.get('access-control-allow-headers'), 'Authorization, Content-Type, X-IAM-Refresh');
     const rejected = await send('/users/{{managerId}}', { method: 'OPTIONS', headers: { Origin: 'https://example.org', ...requested } });
     assert.equal(rejected.status, 403);
     assert.equal(rejected.headers.get('access-control-allow-origin'), null);
@@ -80,6 +81,24 @@ test('IAM Portal API', async t => {
     assert.deepEqual(profile.payload.data.effectivePermissions, []);
     assert.equal((await send('/audit-logs?action=user.delete', { auth: 'auditor' })).status, 200);
     assert.equal((await send('/audit-logs', { auth: 'manager' })).status, 403);
+  });
+
+  if (!remote) await t.test('Frontend GitHub Pages tách origin làm mới và đăng xuất không cần cookie', async () => {
+    const origin = { Origin: 'https://pages.example' };
+    const body = { email: accounts.member[0], password: vars.memberPassword };
+    const login = await send('/auth/tokens', { method: 'POST', headers: origin, body });
+    assert.equal(login.status, 200);
+    assert.equal(login.headers.get('set-cookie'), null);
+    assert.ok(login.payload.data.refreshToken);
+    const refresh = await send('/auth/token-refreshes', { method: 'POST',
+      headers: { ...origin, 'X-IAM-Refresh': login.payload.data.refreshToken } });
+    assert.equal(refresh.status, 200);
+    assert.ok(refresh.payload.data.refreshToken !== login.payload.data.refreshToken);
+    const logout = await send('/auth/grants/current', { method: 'DELETE',
+      headers: { ...origin, 'X-IAM-Refresh': refresh.payload.data.refreshToken } });
+    assert.equal(logout.status, 204);
+    const revoked = await send('/me', { headers: { ...origin, Authorization: 'Bearer ' + refresh.payload.data.accessToken } });
+    assert.equal(revoked.status, 401);
   });
 
   await t.test('Refresh luân phiên và phát hiện sử dụng lại', async () => {

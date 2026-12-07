@@ -6,7 +6,7 @@ import { Store } from './store.js';
 import { assignRole, changePassword, createUser, deleteUser, editProfile, patchUser, revokeRole, searchUsers, setStatus } from './users.js';
 
 const methods = 'GET, POST, PATCH, PUT, DELETE, OPTIONS';
-const allowedHeaders = new Set(['authorization', 'content-type']);
+const allowedHeaders = new Set(['authorization', 'content-type', 'x-iam-refresh']);
 const routes = [
   ['GET', '/health', false, () => json({ status: 'ok' })],
   ['POST', '/auth/tokens', false, login],
@@ -60,8 +60,11 @@ const routes = [
 
 function cors(request, url, env) {
   const origin = request.headers.get('Origin');
-  const accepted = [url.origin, ...(env.CORS_ORIGINS || '').split(',').map(value => value.trim()).filter(Boolean)];
-  return { origin, allowed: origin && accepted.includes(origin) };
+  const configured = value => (value || '').split(',').map(entry => entry.trim()).filter(Boolean);
+  const browserOrigins = configured(env.BROWSER_TOKEN_ORIGINS).filter(entry => entry.startsWith('https://'));
+  const accepted = [url.origin, ...configured(env.CORS_ORIGINS), ...browserOrigins];
+  return { origin, allowed: origin && accepted.includes(origin),
+    browserTokens: origin !== url.origin && browserOrigins.includes(origin) };
 }
 
 function preflight(request, allowed, candidates) {
@@ -74,7 +77,7 @@ function preflight(request, allowed, candidates) {
   }
   return empty(204, {
     'Access-Control-Allow-Methods': methods,
-    'Access-Control-Allow-Headers': 'Authorization, Content-Type',
+    'Access-Control-Allow-Headers': 'Authorization, Content-Type, X-IAM-Refresh',
     'Access-Control-Max-Age': '600',
   });
 }
@@ -90,7 +93,7 @@ export class Iam {
   async fetch(request) {
     const requestId = crypto.randomUUID();
     const url = new URL(request.url);
-    const { origin, allowed } = cors(request, url, this.env);
+    const { origin, allowed, browserTokens } = cors(request, url, this.env);
     let response;
     try {
       if (origin && !allowed) reject(403, 'CORS_DENIED', 'Origin không được phép.');
@@ -99,7 +102,7 @@ export class Iam {
       if (request.method === 'OPTIONS') {
         response = preflight(request, allowed, candidates);
       } else {
-        response = await this.dispatch(request, url, candidates, requestId);
+        response = await this.dispatch(request, url, candidates, requestId, browserTokens);
       }
     } catch (error) {
       response = errorResponse(error, requestId);
@@ -117,7 +120,7 @@ export class Iam {
     return response;
   }
 
-  async dispatch(request, url, candidates, requestId) {
+  async dispatch(request, url, candidates, requestId, browserTokens) {
     const route = candidates.find(candidate => candidate.method === request.method);
     if (!route) {
       reject(405, 'METHOD_NOT_ALLOWED', 'Phương thức không được hỗ trợ.',
@@ -133,7 +136,7 @@ export class Iam {
       if (route.handler === login) this.db.audit(requestId, null, 'auth.login', 'grant', null, 'throttled');
       rateLimited(raw.expiresAt);
     }
-    const context = { db: this.db, request, url, env: this.env, requestId, permission: route.permission };
+    const context = { db: this.db, request, url, env: this.env, requestId, permission: route.permission, browserTokens };
     if (route.permission !== false) {
       context.accessHash = await bearerHash(request);
       context.actor = authenticate(this.db, context.accessHash);

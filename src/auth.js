@@ -50,12 +50,14 @@ function cookie(url, value, maxAge) {
   return 'iam_refresh=' + value + '; Path=' + AUTH_PATH + '; HttpOnly; SameSite=Strict' + secure + '; Max-Age=' + maxAge;
 }
 
-function tokenResponse(url, pair, refreshLifetime) {
-  return json({ accessToken: pair.access, tokenType: 'Bearer', expiresIn: FIFTEEN_MINUTES / 1000 }, 200,
+function tokenResponse(url, pair, refreshLifetime, browserTokens) {
+  const data = { accessToken: pair.access, tokenType: 'Bearer', expiresIn: FIFTEEN_MINUTES / 1000 };
+  if (browserTokens) return json({ ...data, refreshToken: pair.refresh });
+  return json(data, 200,
     { 'Set-Cookie': cookie(url, pair.refresh, Math.max(0, Math.floor(refreshLifetime / 1000))) });
 }
 
-export async function login({ db, env, request, url, requestId }) {
+export async function login({ db, env, request, url, requestId, browserTokens }) {
   const body = await readBody(request, ['email', 'password']);
   const email = typeof body.email === 'string' && body.email.length <= 254 ? body.email.trim().toLowerCase() : '';
   const password = typeof body.password === 'string' && body.password.length <= 128 ? body.password : '';
@@ -91,17 +93,18 @@ export async function login({ db, env, request, url, requestId }) {
     failure('failed');
     reject(401, 'INVALID_CREDENTIALS', 'Email hoặc mật khẩu không hợp lệ.');
   }
-  return tokenResponse(url, pair, REFRESH_LIFETIME);
+  return tokenResponse(url, pair, REFRESH_LIFETIME, browserTokens);
 }
 
-async function refreshHash(request) {
-  const token = /(?:^|;\s*)iam_refresh=([^;]+)/.exec(request.headers.get('Cookie') || '')?.[1];
+async function refreshHash(request, browserTokens) {
+  const token = browserTokens ? request.headers.get('X-IAM-Refresh') :
+    /(?:^|;\s*)iam_refresh=([^;]+)/.exec(request.headers.get('Cookie') || '')?.[1];
   if (!tokenPattern.test(token || '')) unauthorized();
   return digest(token);
 }
 
-export async function refresh({ db, request, url, requestId }) {
-  const old = await refreshHash(request);
+export async function refresh({ db, request, url, requestId, browserTokens }) {
+  const old = await refreshHash(request, browserTokens);
   const pair = await tokenPair();
   const now = Date.now();
   const grant = db.tx(() => {
@@ -121,16 +124,16 @@ export async function refresh({ db, request, url, requestId }) {
     return grant;
   });
   if (!grant) unauthorized();
-  return tokenResponse(url, pair, grant.refreshExpiry - now);
+  return tokenResponse(url, pair, grant.refreshExpiry - now, browserTokens);
 }
 
-export async function logout({ db, request, url, requestId }) {
-  const hash = await refreshHash(request);
+export async function logout({ db, request, url, requestId, browserTokens }) {
+  const hash = await refreshHash(request, browserTokens);
   db.tx(() => {
     const grant = db.one('SELECT id,userId FROM grants WHERE refreshHash=?', hash);
     if (!grant) unauthorized();
     db.run('DELETE FROM grants WHERE id=?', grant.id);
     db.audit(requestId, grant.userId, 'auth.logout', 'grant', grant.id);
   });
-  return empty(204, { 'Set-Cookie': cookie(url, '', 0) });
+  return browserTokens ? empty() : empty(204, { 'Set-Cookie': cookie(url, '', 0) });
 }
