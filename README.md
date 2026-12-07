@@ -2,8 +2,8 @@
 
 IAM Portal quản lý tài khoản, vai trò, tập quyền và nhật ký kiểm toán. Giao diện HTML/CSS/JavaScript dùng Fetch. Backend dùng Cloudflare Workers và một Durable Object với cơ sở dữ liệu SQLite. Mã xử lý API cũng chạy trên Node.js 24 với SQLite để phát triển và kiểm thử.
 
-- [Frontend GitHub Pages](https://dunglq0902.github.io/ex3-fullstack-rbac/)
-- [Tên miền dunglq09](http://www.dunglq09.id.vn/rbac/) tải giao diện trực tiếp từ GitHub Pages. Đăng nhập yêu cầu chứng chỉ HTTPS hợp lệ.
+- [Frontend GitHub Pages trên tên miền dunglq09](https://www.dunglq09.id.vn/rbac/)
+- [Frontend ở địa chỉ GitHub Pages mặc định](https://dunglq0902.github.io/ex3-fullstack-rbac/)
 - [Postman T01–T24](postman/rbac.postman_collection.json)
 
 ## Chạy cục bộ
