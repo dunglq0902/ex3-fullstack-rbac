@@ -1,0 +1,6 @@
+# Copy to .dev.vars for local development and replace with separate strong values.
+ADMIN_PASSWORD=Local-Admin-Only-2026!
+MANAGER_PASSWORD=Local-Manager-Only-2026!
+AUDITOR_PASSWORD=Local-Auditor-Only-2026!
+MEMBER_PASSWORD=Local-Member-Only-2026!
+PASSWORD_PEPPER=Local-Development-Only-Replace-In-Production
