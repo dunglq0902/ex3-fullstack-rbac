@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <title>IAM Portal | IT4409</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.js"></script>
+</head>
+<body>
+  <main id="login" class="signin">
+    <div class="signin-cover">
+      <a class="brand" href="./"><span class="mark" aria-hidden="true">I</span><span>IAM Portal</span></a>
+      <div><p class="eyebrow">ĐẠI HỌC BÁCH KHOA HÀ NỘI</p><h1>Quản lý<br>quyền truy cập</h1><p class="cover-note">Cổng quản trị tài khoản và phân quyền theo vai trò.</p></div>
+      <p class="signin-footer">IT4409 <span>·</span> Lưu Quốc Dũng</p>
+    </div>
+    <section class="signin-main" aria-labelledby="signin-title">
+      <form id="login-form" class="signin-form">
+        <p class="eyebrow">IAM PORTAL</p>
+        <h2 id="signin-title">Đăng nhập</h2>
+        <p class="muted">Nhập email và mật khẩu để tiếp tục.</p>
+        <label>Email<input name="email" type="email" autocomplete="username" required placeholder="name@example.edu.vn"></label>
+        <label>Mật khẩu<input name="password" type="password" autocomplete="current-password" required placeholder="Nhập mật khẩu"></label>
+        <p id="login-error" class="error" role="alert" hidden></p>
+        <button type="submit" class="primary">Đăng nhập <span aria-hidden="true">→</span></button>
+      </form>
+    </section>
+  </main>
+  <div id="workspace" class="workspace" hidden>
+    <aside class="sidebar">
+      <a class="brand" href="./"><span class="mark" aria-hidden="true">I</span><span>IAM Portal<small>IT4409</small></span></a>
+      <nav id="navigation" aria-label="Điều hướng chính"></nav>
+      <button id="logout" type="button" class="quiet signout">Đăng xuất <span aria-hidden="true">↗</span></button>
+    </aside>
+    <div class="app-main">
+      <header class="topbar">
+        <span class="muted">Cổng quản trị</span>
+        <div id="identity" class="identity"></div>
+      </header>
+      <main id="content" tabindex="-1"></main>
+    </div>
+  </div>
+  <div id="notice" role="status" hidden></div>
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+</body>
+</html>
